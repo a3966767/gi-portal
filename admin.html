@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理後臺 - 服務申請與問題回報中心</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">
+                <i class="fa-solid fa-gear"></i>
+            </div>
+            <h2>管理後臺</h2>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active" data-target="faqs-panel"><i class="fa-solid fa-list-check"></i> 問答集管理</a>
+            </li>
+            <li><a href="#" data-target="team-panel"><i class="fa-solid fa-users"></i> 聯絡團隊管理</a></li>
+            <li><a href="#" data-target="photos-panel"><i class="fa-solid fa-images"></i> 照片上傳管理</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> 回到首頁</a></li>
+        </ul>
+    </nav>
+
+    <main class="admin-content">
+        <header class="top-nav">
+            <h2 id="page-title">問答集管理</h2>
+            <div class="user-profile">
+                <span><i class="fa-solid fa-user-shield"></i> Admin</span>
+            </div>
+        </header>
+
+        <!-- FAQs Panel -->
+        <section id="faqs-panel" class="panel active-panel">
+            <div class="panel-header">
+                <h3>目前的問答集</h3>
+                <button class="btn-primary" onclick="openFaqModal()"><i class="fa-solid fa-plus"></i> 新增問答集</button>
+            </div>
+
+            <div class="table-container">
+                <table id="faqs-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>標題 (Title)</th>
+                            <th>連結 (URL)</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="faqs-tbody">
+                        <tr>
+                            <td colspan="4" class="text-center">載入中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Team Panel -->
+        <section id="team-panel" class="panel">
+            <div class="panel-header">
+                <h3>聯絡團隊管理</h3>
+                <button class="btn-primary" onclick="openTeamModal()"><i class="fa-solid fa-plus"></i> 新增成員</button>
+            </div>
+
+            <div class="table-container">
+                <table id="team-table">
+                    <thead>
+                        <tr>
+                            <th>照片預覽</th>
+                            <th>姓名 (Name)</th>
+                            <th>抬頭/敘述 (Description)</th>
+                            <th>信箱 (Email)</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team-tbody">
+                        <tr>
+                            <td colspan="5" class="text-center">載入中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Photos Panel -->
+        <section id="photos-panel" class="panel">
+            <div class="panel-header">
+                <h3>照片管理</h3>
+                <button class="btn-primary" onclick="openPhotoModal()"><i class="fa-solid fa-upload"></i> 上傳照片</button>
+            </div>
+
+            <div class="photos-grid" id="photos-grid">
+                <!-- Dynamic Photos Inserted Here -->
+                <div class="text-center" style="grid-column: 1/-1;">載入中...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FAQ Modal -->
+    <div id="faq-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeFaqModal()">&times;</span>
+            <h3 id="modal-title">新增問答集</h3>
+            <form id="faq-form">
+                <input type="hidden" id="faq-id">
+                <div class="form-group">
+                    <label for="faq-title">標題</label>
+                    <input type="text" id="faq-title" required placeholder="例如：Nielsen 工具問答">
+                </div>
+                <div class="form-group">
+                    <label for="faq-url">連結 (URL)</label>
+                    <input type="url" id="faq-url" required placeholder="https://...">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">儲存</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Team Modal -->
+    <div id="team-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeTeamModal()">&times;</span>
+            <h3 id="team-modal-title">新增團隊成員</h3>
+            <form id="team-form">
+                <input type="hidden" id="team-id">
+                <div class="form-group">
+                    <label for="team-name">姓名</label>
+                    <input type="text" id="team-name" required placeholder="例如：Mia Yang">
+                </div>
+                <div class="form-group">
+                    <label for="team-desc">抬頭/敘述 (會顯示在姓名與Email之間)</label>
+                    <input type="text" id="team-desc" placeholder="例如：Project Manager">
+                </div>
+                <div class="form-group">
+                    <label for="team-email">信箱 (Email)</label>
+                    <input type="email" id="team-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="team-photo-url">照片網址 (請從「照片上傳管理」複製)</label>
+                    <input type="url" id="team-photo-url" placeholder="https://...">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">儲存</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Photo Modal -->
+    <div id="photo-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closePhotoModal()">&times;</span>
+            <h3>上傳照片</h3>
+            <form id="photo-form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="photo-file">選擇圖片</label>
+                    <input type="file" id="photo-file" accept="image/*" required>
+                </div>
+                <div id="upload-preview"></div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">開始上傳</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>
