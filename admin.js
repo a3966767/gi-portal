@@ -5,6 +5,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxoH7tCjquROmsJtSp_9YOx
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Basic Security Check
+    const password = prompt("⚠️ 進入管理後臺需要密碼\n請輸入管理員密碼：");
+    if (password !== "gi2026") {
+        alert("密碼錯誤，您沒有權限存取此頁面。");
+        document.body.innerHTML = '<div style="text-align:center; padding: 5rem; font-family: sans-serif;"><h1>拒絕存取 Access Denied</h1><p>密碼錯誤，請<a href="index.html">返回首頁</a>。</p></div>';
+        return; // Stop execution
+    }
+
     // Navigation
     const navLinks = document.querySelectorAll('.nav-links a[data-target]');
     const panels = document.querySelectorAll('.panel');
