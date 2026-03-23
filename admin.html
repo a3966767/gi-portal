@@ -27,6 +27,7 @@
         <ul class="nav-links">
             <li><a href="#" class="active" data-target="faqs-panel"><i class="fa-solid fa-list-check"></i> 問答集管理</a>
             </li>
+            <li><a href="#" data-target="settings-panel"><i class="fa-solid fa-sliders"></i> 首頁設定</a></li>
             <li><a href="#" data-target="team-panel"><i class="fa-solid fa-users"></i> 聯絡團隊管理</a></li>
             <li><a href="#" data-target="photos-panel"><i class="fa-solid fa-images"></i> 照片上傳管理</a></li>
             <li><a href="index.html"><i class="fa-solid fa-house"></i> 回到首頁</a></li>
@@ -40,6 +41,40 @@
                 <span><i class="fa-solid fa-user-shield"></i> Admin</span>
             </div>
         </header>
+
+        <!-- Settings Panel -->
+        <section id="settings-panel" class="panel">
+            <div class="panel-header">
+                <h3>首頁主按鈕設定</h3>
+            </div>
+            
+            <div class="table-container" style="padding: 2rem;">
+                <form id="settings-form">
+                    <h4 style="margin-bottom: 1rem; color: var(--accent-primary);">帳號申請按鈕</h4>
+                    <div class="form-group">
+                        <label for="setting-account-name">按鈕名稱</label>
+                        <input type="text" id="setting-account-name" required placeholder="例如：帳號申請">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 2rem;">
+                        <label for="setting-account-url">連結 (URL)</label>
+                        <input type="url" id="setting-account-url" required placeholder="https://forms.gle/...">
+                    </div>
+
+                    <h4 style="margin-bottom: 1rem; color: var(--accent-purple);">問題回報按鈕</h4>
+                    <div class="form-group">
+                        <label for="setting-issue-name">按鈕名稱</label>
+                        <input type="text" id="setting-issue-name" required placeholder="例如：問題回報">
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-issue-url">連結 (URL)</label>
+                        <input type="url" id="setting-issue-url" required placeholder="https://forms.gle/...">
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="margin-top: 1.5rem;"><i class="fa-solid fa-save"></i> 儲存設定</button>
+                    <span id="settings-status" style="margin-left: 1rem; color: var(--accent-primary); font-weight: 500;"></span>
+                </form>
+            </div>
+        </section>
 
         <!-- FAQs Panel -->
         <section id="faqs-panel" class="panel active-panel">

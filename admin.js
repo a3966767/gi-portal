@@ -39,13 +39,68 @@ document.addEventListener('DOMContentLoaded', () => {
         fetchFaqs();
         fetchPhotos();
         fetchTeam();
+        fetchSettings();
     }
 
     // Form Submits
     document.getElementById('faq-form').addEventListener('submit', handleFaqSubmit);
     document.getElementById('photo-form').addEventListener('submit', handlePhotoSubmit);
     document.getElementById('team-form').addEventListener('submit', handleTeamSubmit);
+    document.getElementById('settings-form').addEventListener('submit', handleSettingsSubmit);
 });
+
+// --- Settings Management ---
+
+async function fetchSettings() {
+    try {
+        const response = await fetch(`${API_URL}?action=getSettings`);
+        const data = await response.json();
+
+        if (data && data.message === 'success' && data.data) {
+            const s = data.data;
+            if (s.account_app_name) document.getElementById('setting-account-name').value = s.account_app_name;
+            if (s.account_app_url) document.getElementById('setting-account-url').value = s.account_app_url;
+            if (s.issue_report_name) document.getElementById('setting-issue-name').value = s.issue_report_name;
+            if (s.issue_report_url) document.getElementById('setting-issue-url').value = s.issue_report_url;
+        }
+    } catch (error) {
+        console.error('Error fetching Settings:', error);
+        document.getElementById('settings-status').textContent = '載入失敗';
+    }
+}
+
+async function handleSettingsSubmit(e) {
+    e.preventDefault();
+    const statusSpan = document.getElementById('settings-status');
+    statusSpan.textContent = '儲存中...';
+    
+    const settingsData = {
+        account_app_name: document.getElementById('setting-account-name').value,
+        account_app_url: document.getElementById('setting-account-url').value,
+        issue_report_name: document.getElementById('setting-issue-name').value,
+        issue_report_url: document.getElementById('setting-issue-url').value
+    };
+
+    try {
+        const response = await fetch(`${API_URL}?action=settings&method=PUT`, {
+            method: 'POST',
+            body: JSON.stringify(settingsData)
+        });
+
+        const data = await response.json();
+        if (data.message === 'success') {
+            statusSpan.textContent = '儲存成功！';
+            setTimeout(() => { statusSpan.textContent = ''; }, 3000);
+        } else {
+            statusSpan.textContent = '儲存失敗';
+            alert('儲存失敗：' + (data.error || '未知錯誤'));
+        }
+    } catch (error) {
+        console.error('Submit settings error:', error);
+        statusSpan.textContent = '';
+        alert('連線伺服器發生錯誤。');
+    }
+}
 
 // --- FAQs Management ---
 

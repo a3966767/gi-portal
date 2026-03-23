@@ -5,9 +5,45 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxoH7tCjquROmsJtSp_9YOx
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    fetchSettings();
     fetchFaqs();
     fetchTeam();
 });
+
+async function fetchSettings() {
+    if (API_URL === "您的_Web_App_URL_請貼在這裡" || API_URL === "") {
+        return; // handle failing gracefully early
+    }
+
+    try {
+        const response = await fetch(`${API_URL}?action=getSettings`);
+        const data = await response.json();
+
+        if (data && data.message === 'success' && data.data) {
+            const s = data.data;
+            // 更新帳號申請按鈕
+            if (s.account_app_name) {
+                const elName = document.getElementById('btn-account-name');
+                if (elName) elName.textContent = s.account_app_name;
+            }
+            if (s.account_app_url) {
+                const elLink = document.getElementById('btn-account-link');
+                if (elLink) elLink.href = s.account_app_url;
+            }
+            // 更新問題回報按鈕
+            if (s.issue_report_name) {
+                const elName = document.getElementById('btn-issue-name');
+                if (elName) elName.textContent = s.issue_report_name;
+            }
+            if (s.issue_report_url) {
+                const elLink = document.getElementById('btn-issue-link');
+                if (elLink) elLink.href = s.issue_report_url;
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching Settings:', error);
+    }
+}
 
 async function fetchFaqs() {
     const container = document.getElementById('faq-container');
