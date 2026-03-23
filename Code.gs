@@ -24,6 +24,7 @@ const FOLDER_ID = "請在此貼上您的資料夾ID";
 const SHEET_FAQS_NAME = "FAQs";
 const SHEET_PHOTOS_NAME = "Photos";
 const SHEET_TEAM_NAME = "Team";
+const SHEET_SETTINGS_NAME = "Settings";
 
 // ==========================================
 // 🚀 初始化與安裝
@@ -77,6 +78,23 @@ function setupSheets() {
     ];
     teamSheet.getRange(2, 1, defaultTeamData.length, 5).setValues(defaultTeamData);
   }
+
+  // 建立 Settings 工作表
+  let settingsSheet = ss.getSheetByName(SHEET_SETTINGS_NAME);
+  if (!settingsSheet) {
+    settingsSheet = ss.insertSheet(SHEET_SETTINGS_NAME);
+    settingsSheet.appendRow(["Key", "Value"]);
+    settingsSheet.getRange("A1:B1").setFontWeight("bold");
+    
+    // 寫入預設設定
+    const defaultSettings = [
+      ['account_app_name', '帳號申請'],
+      ['account_app_url', 'https://forms.gle/GJ5w7dJEHcya5GMJA'],
+      ['issue_report_name', '問題回報'],
+      ['issue_report_url', 'https://forms.gle/NCj4hWEvAfkhcXvr7']
+    ];
+    settingsSheet.getRange(2, 1, defaultSettings.length, 2).setValues(defaultSettings);
+  }
 }
 
 // ==========================================
@@ -94,9 +112,11 @@ function doGet(e) {
     return createJsonResponse(getPhotosData());
   } else if (action === "getTeam") {
     return createJsonResponse(getTeamData());
+  } else if (action === "getSettings") {
+    return createJsonResponse(getSettingsData());
   }
   
-  return createJsonResponse({ "message": "success", "info": "API is running. Use parameters action=getFaqs, getPhotos, or getTeam" });
+  return createJsonResponse({ "message": "success", "info": "API is running. Use parameters action=getFaqs, getPhotos, getTeam, or getSettings" });
 }
 
 // ==========================================
@@ -147,6 +167,20 @@ function doPost(e) {
         return createJsonResponse(updateTeamMember(e.parameter.id, data.name, data.description, data.email, data.photo_url));
       } else if (method === "DELETE") {
         return createJsonResponse(deleteTeamMember(e.parameter.id));
+      }
+    }
+
+    // 路由: Settings
+    if (e.parameter.action === "settings") {
+      let data;
+      if (e.postData && e.postData.contents) {
+        data = JSON.parse(e.postData.contents);
+      } else {
+         return createJsonResponse({ "error": "Settings requires JSON payload", "message": "error" });
+      }
+
+      if (method === "PUT") {
+        return createJsonResponse(updateSettings(data));
       }
     }
     
@@ -399,6 +433,50 @@ function deleteTeamMember(id) {
     }
   }
   throw new Error("Team member not found");
+}
+
+// ==========================================
+// ⚙️ 資料處理邏輯 - Settings
+// ==========================================
+function getSettingsData() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_SETTINGS_NAME);
+  if (!sheet) return { message: "error", error: "Please run setupSheets() first" };
+  
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return { message: "success", data: {} };
+  
+  const result = {};
+  for (let i = 1; i < data.length; i++) {
+    const key = data[i][0];
+    const value = data[i][1];
+    if (key) {
+      result[key] = value;
+    }
+  }
+  return { message: "success", data: result };
+}
+
+function updateSettings(settingsObj) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_SETTINGS_NAME);
+  if (!sheet) throw new Error("Settings sheet not found");
+  
+  const data = sheet.getDataRange().getValues();
+  // 建立 Key 到 Row Index 的 Mapping
+  const keyRowMap = {};
+  for (let i = 1; i < data.length; i++) {
+    keyRowMap[data[i][0]] = i + 1;
+  }
+  
+  // 更新或新增
+  for (const [key, value] of Object.entries(settingsObj)) {
+    if (keyRowMap[key]) {
+       sheet.getRange(keyRowMap[key], 2).setValue(value);
+    } else {
+       sheet.appendRow([key, value]);
+    }
+  }
+  
+  return { message: "success" };
 }
 
 // ==========================================
